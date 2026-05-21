@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration Version="12.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:noNamespaceSchemaLocation="schemas/cd_storage_conf.xsd">
+    <!--Optional:-->
+    <!--
+        Default Namespace Configuration
+        The parameter to determine the default namespace
+        'tcm' - Tridion Sites
+    -->
+    <Namespace default="${namespaceprefix:-tcm}"/>
+    <Global>
+
+        <Storages>
+            <StorageBindings>
+            </StorageBindings>
+            <!--
+                Optional:
+                Wrappers enhances the behaviour of DAOs for specific use cases.
+            -->
+            <Wrappers>
+            </Wrappers>
+            <Storage Type="persistence" Id="defaultdb" dialect="MSSQL"
+                     Class="com.tridion.storage.persistence.JPADAOFactory">
+                <Pool Type="jdbc" maximumPoolSize="${dbpoolsize:-10}" keepaliveTime="60000" connectionTimeout="${dbpoolconnectiontimeout:-120000}"
+                      maxLifetime="${dbpoolmaxlifetime:-1800000}" minimumIdle="${dbpoolminimumidle:-10}" idleTimeout="${dbpoolidletimeout:-600000}"
+                      AcquireRetryAttempts="${dbretryattempts:-1}"/>
+                <DataSource Class="com.microsoft.sqlserver.jdbc.SQLServerDataSource">
+                    <Property Name="serverName" Value="${dburi}"/>
+                    <Property Name="portNumber" Value="${dbport}"/>
+                    <Property Name="databaseName" Value="${dbname}"/>
+                    <Property Name="user" Value="${dbuser}"/>
+                    <Property Name="password" Value="${dbpasword}"/>
+                    <Property Name="useConnectionPlugins" Value="${useConnectionPlugins:-true}"/>
+                    <!-- SQL Server JDBC specific properties -->
+                    <Property Name="encrypt" Value="${dbencrypt:-false}"/>
+                </DataSource>
+            </Storage>
+        </Storages>
+
+
+
+        <!--
+            Configures transaction storage settings:
+                 how long before a transaction gets rolled back (default is 120000 ms) and
+                 interval to monitor for outstanding transactions (default is 5000ms).
+        -->
+        <!-- <Transaction Timeout="120000" MonitorInterval="5000"/> -->
+    </Global>
+
+    <ItemTypes defaultStorageId="defaultdb" cached="${cacheenabled:-true}">
+    </ItemTypes>
+    <!--
+        Specifies the Discovery Service endpoint.
+        When present, it uses defined discovery endpoint as a default source of configuration.
+
+        Attributes:
+          ServiceUri                  Discovery Service endpoint uri
+          ConnectionTimeout           defines connection timeout (in milliseconds) for Discovery Service endpoint
+          ClientId                    client id to obtain valid token
+          ClientSecret                client secret to obtain valid token
+          TokenServiceUrl             Token service endpoint url for obtaining fresh tokens
+        Optional attributes:
+          CacheEnabled                flag to enable caching
+          CacheExpirationDuration     cache expiration period (in seconds)
+          ServiceMonitorPollDuration  polling period (in seconds) for the Discovery Service Monitor
+        Optional attributes to set a HTTP proxy host and port for OData client connections:
+          ServiceProxyHostName        hostname
+          ServiceProxyPort            proxy port
+    -->
+    <ConfigRepository ServiceUri="${CAP_DISCOVERY}"
+                      ConnectionTimeout="10000"
+                      CacheEnabled="${configcacheenabled:-true}"
+                      CacheExpirationDuration="600"
+                      ServiceMonitorPollDuration="${servicemonitorpollduration:-10}"
+                      ClientId="${registrationclientid:-registration}"
+                      ClientSecret="${registrationpassword:-encrypted:HzfQh9wYwAKShDxCm4DnnBnysAz9PtbDMFXMbPszSVY=}"
+                      TokenServiceUrl="${CAP_TOKEN}">
+        <Roles>
+            <Role Name="ContentServiceCapability" Url="${CAP_CONTENT}">
+                <!--<Property Name="dxa-model-service" Value="http://newdxds-dev.intra.acer.com:8998"/>-->
+            </Role>
+        </Roles>
+    </ConfigRepository>
+    <!--
+    OData specific settings.
+
+    The default top value that will be used if the client doesn't specify one.
+    The fixed publication id to use in the friendly URL, this allows only one
+    publication to be queried through the friendly URL filter.
+    -->
+    <OData>
+        <DefaultTop>25</DefaultTop>
+        <FixedPublicationId>1</FixedPublicationId>
+    </OData>
+
+</Configuration>

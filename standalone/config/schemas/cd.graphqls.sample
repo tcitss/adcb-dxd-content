@@ -1,0 +1,39 @@
+#####Sample file for using strongly typed models functionality. Uncomment/update if you need it.
+#type Query {
+#    "Returns restructured json content from pipeline by component id (Page)"
+#    getPageContent(
+#        namespaceId: Int!
+#        publicationId: Int!
+#        pageId: Int!
+#        templateId: Int
+#    ) : RawJsonContent @dataProvider(dataSource: pipelinePage)
+#	"Returns restructured json content from pipeline by component id (Component)"
+#	getComponentContent(
+#		namespaceId: Int!
+#		publicationId: Int!
+#		componentId: Int!
+#	) : RawJsonContent @dataProvider(dataSource: pipelineComponent)
+#}
+#type RawJsonContent {
+#    semanticProperty: SemanticProperty  @semantic(prefix: "P" schema : "http:schema.org")
+#    typeName: String @typeName
+#    rawContent: String @raw
+#}
+##### Untyped content extension example
+#type ArticleContent implements Content {
+#    id: ID
+#    implementationName: String @typeName
+#    type: String @source(path: "$.$type")
+#    data: ArticleContentBody
+#}
+#type RawArticleContent implements Content {
+#    id: ID
+#    implementationName: String @typeName
+#    type: String @source(path: "$..simpleTextField")
+#    data: String
+#}
+#
+#type ArticleContentBody {
+#    type: String
+#    info: String @source(path : "$..title")
+#}

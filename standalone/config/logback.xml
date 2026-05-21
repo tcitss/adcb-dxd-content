@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="60 seconds">
+    <jmxConfigurator/>
+
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <!-- Properties -->
+    <property name="log.level" value="ERROR"/>
+    <property name="log.encoding" value="UTF-8"/>
+	<property name="log.pattern" value="${FILE_LOG_PATTERN:-%d{${LOG_DATEFORMAT_PATTERN:-yyyy-MM-dd HH:mm:ss.SSS}} ${LOG_LEVEL_PATTERN:-%5p} ${PID:- } --- [%t] %-40.40logger{39} : %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%xEx}}"/>
+	<!-- Appenders -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <!-- encoders are assigned the type
+         ch.qos.logback.classic.encoder.PatternLayoutEncoder by default -->
+      <encoder>
+          <charset>${log.encoding}</charset>
+          <pattern>${log.pattern}</pattern>
+      </encoder>
+    </appender>
+    <!-- Level Configuration -->
+    <logger name="com.tridion" level="${log.level}"/>
+    <logger name="com.sdl" level="${log.level}"/>
+    <logger name="org.springframework.web" level="${log.level}"/>
+
+	<!-- Discovery -->
+	<logger name="com.sdl.web.discovery">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<!-- Transport -->
+	<logger name="com.tridion.transport">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<!-- IQ -->
+	<logger name="com.sdl.delivery.iq.client">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.sdl.delivery.iq.index">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.sdl.delivery.iq.query">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<!-- Deployer -->
+	<logger name="com.tridion.transport.transportpackage">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.tridion.transformer">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.tridion.tcdl">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.tridion.event">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.tridion.deployer">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.sdl.delivery.deployer">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<!-- Context -->
+	<logger name="com.sdl.context">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<!-- Session/Preview -->
+	<logger name="com.tridion.preview">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.tridion.storage.persistence.session">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<!-- Content -->
+	<logger name="com.sdl.web.content">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<!-- ADF -->
+	<logger name="com.sdl.web.ambient">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.tridion.ambientdata">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<!-- OAUTH -->
+	<logger name="com.sdl.web.oauth">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<!-- XO -->
+	<logger name="com.tridion.smarttarget">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.sdl.web.experience">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.sdl.tridion.xo">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<!-- CORE -->
+	<logger name="Tridion.ContentDelivery">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.sdl.web" additivity="false">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping" additivity="false">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<!-- CACHE -->
+	<logger name="com.sdl.delivery.cache">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+
+	<!-- LIB -->
+	<logger name="org.springframework" level="ERROR" additivity="false">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="org.hibernate.engine.jdbc.spi.SqlExceptionHelper" level="ERROR" additivity="true">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="org.hibernate.orm.deprecation" level="ERROR" additivity="false">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="org.hibernate" level="ERROR" additivity="true">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="org.hibernate.engine.internal.StatefulPersistenceContext" level="ERROR" additivity="false">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="org.hibernate.persister.entity" level="ERROR" additivity="false">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="org.hibernate.boot.registry.classloading.internal.AggregatedServiceLoader" level="ERROR" additivity="false">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="org.springframework.http.converter.json.Jackson2ObjectMapperBuilder" level="ERROR" additivity="false">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="org.apache.tomcat.util.compat" level="ERROR" additivity="false">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.zaxxer.hikari" level="${log.level}">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+	<logger name="com.zaxxer.hikari.pool.HikariPool" level="ERROR" additivity="false">
+		<appender-ref ref="STDOUT"/>
+	</logger>
+
+	<!-- Root -->
+	<root level="ERROR">
+		<appender-ref ref="STDOUT"/>
+	</root>
+</configuration>

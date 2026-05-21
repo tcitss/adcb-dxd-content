@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="
+       http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd">
+    <!--
+        Support placeholders to configure values on the fly.
+    -->
+    <bean class="org.springframework.context.support.PropertySourcesPlaceholderConfigurer"/>
+
+    <!--
+        Below is the definition of the ignite cache configuration.
+        Ignite reference documentation: https://ignite.apache.org/docs/latest/configuring-caches/configuration-overview
+    -->
+    <!--
+        Default cache configuration.
+        This configuration would be applied to all dynamically created caches which are not defined in this file
+        but used by content service.
+        Note that enabling or disabling of specific caches is done in application.properties file.
+    -->
+    <bean id="defaultCacheConfiguration" class="org.apache.ignite.configuration.CacheConfiguration">
+        <property name="nodeFilter">
+            <bean class="org.apache.ignite.util.AttributeNodeFilter">
+                <constructor-arg value="deployCache"/>
+                <constructor-arg value="true"/>
+            </bean>
+        </property>
+        <property name="expiryPolicyFactory">
+            <bean class="javax.cache.expiry.CreatedExpiryPolicy" factory-method="factoryOf">
+                <constructor-arg>
+                    <bean class="javax.cache.expiry.Duration">
+                        <constructor-arg value="${cachettltimeunit:MINUTES}"/>
+                        <constructor-arg value="${cachettldefault:60}"/>
+                    </bean>
+                </constructor-arg>
+            </bean>
+        </property>
+        <property name="cacheMode" value="${cachemode:REPLICATED}"/>
+        <property name="statisticsEnabled" value="${cachestatisticsenabled:false}"/>
+    </bean>
+    <bean id="grid.cfg" class="org.apache.ignite.configuration.IgniteConfiguration">
+        <!-- Memory configuration. -->
+        <property name="dataStorageConfiguration">
+            <bean class="org.apache.ignite.configuration.DataStorageConfiguration">
+                <property name="defaultDataRegionConfiguration">
+                    <bean class="org.apache.ignite.configuration.DataRegionConfiguration">
+                        <!-- Default data region start size (256 MB). -->
+                        <property name="initialSize" value="#{256L * 1024 * 1024}"/>
+                        <!-- 1 GB maximum size (RAM). The 'cachesize' env variable supports B,KB,MB,GB,TB suffixes -->
+                        <property name="maxSize"
+                                  value="#{T(org.springframework.util.unit.DataSize).parse('${cachesize:1GB}').toBytes()}"/>
+                        <!-- Enabling RANDOM_LRU eviction for this region.  -->
+                        <property name="pageEvictionMode" value="RANDOM_LRU"/>
+                        <!--
+                         Default page size is 4kb,
+                         when emptyPagesPoolSize=8192 then 4kb * 8192 = 32mb,
+                            - Size of free memory that Ignite will try to maintain.
+                            - Size of largest cache entry.
+
+                         When memory is full, an attempt to put in cache entry larger than 32mb
+                         will cause IgniteOutOfMemoryException and service will halt.
+                         For larger cache entries this value should be increased.
+                        -->
+                        <property name="emptyPagesPoolSize" value="${cacheemptypagespoolsize:8192}"/>
+                        <property name="metricsEnabled" value="${cachestatisticsenabled:false}"/>
+                        <!-- Threshold for memory pages eviction initiation -->
+                        <property name="evictionThreshold" value="${cacheevictionthreshold:0.9}"/>
+                    </bean>
+                </property>
+            </bean>
+        </property>
+        <property name="userAttributes">
+            <map>
+                <entry key="deployCache" value="true"/>
+            </map>
+        </property>
+        <!--
+            The content service can either act as a server node within an Ignite cluster (set to false),
+            or as a client when used with an external Ignite cluster (set to true).
+            Ignite reference documentation: https://ignite.apache.org/docs/latest/clustering/clustering
+        -->
+        <property name="clientMode" value="${cacheclientmode:false}"/>
+        <property name="metricsLogFrequency" value="${cachemetricslogfrequency:0}"/>
+        <!-- If the JMX MBeans/Otlp statistics are not required, this can be removed -->
+        <property name="metricExporterSpi">
+            <list>
+                <bean class="org.apache.ignite.spi.metric.jmx.JmxMetricExporterSpi"/>
+                <bean class="com.sdl.delivery.metrics.OtlpIgniteMetricExporterSpi"/>
+            </list>
+        </property>
+        <property name="discoverySpi">
+            <bean class="org.apache.ignite.spi.discovery.tcp.TcpDiscoverySpi">
+                <property name="ipFinder">
+                    <bean class="org.apache.ignite.spi.discovery.tcp.ipfinder.jdbc.TcpDiscoveryJdbcIpFinder">
+                        <property name="shared" value="true"/>
+                        <property name="initSchema" value="false"/>
+                        <property name="dataSource">
+                            <bean class="com.sdl.delivery.datasource.CustomHikariDataSource">
+                                <property name="poolName" value="ignite-ipfinder-pool"/>
+                                <property name="maximumPoolSize" value="1"/>
+                                <property name="minimumIdle" value="1"/>
+                                <property name="idleTimeout" value="600000"/>
+                                <property name="connectionTimeout" value="120000"/>
+                                <property name="maxLifetime" value="1800000"/>
+                                <property name="dataSourceClassName" value="com.microsoft.sqlserver.jdbc.SQLServerDataSource"/>
+                                <property name="dataSourceProperties">
+                                    <bean class="com.sdl.delivery.ignite.FilteredDataSourcePropertiesFactory">
+                                        <property name="dbClass" value="com.microsoft.sqlserver.jdbc.SQLServerDataSource"/>
+                                        <property name="dataSourceProperties">
+                                            <props>
+                                                <prop key="serverName">${dburi}</prop>
+                                                <prop key="portNumber">${dbport}</prop>
+                                                <prop key="databaseName">${dbname}</prop>
+                                                <!-- Oracle specific properties -->
+                                                <!--<prop key="driverType">thin</prop>
+                                                <prop key="serviceName">${dbname}</prop>-->
+                                                <prop key="user">${dbuser}</prop>
+                                                <prop key="password">${dbpasword}</prop>
+                                                <!-- SQL Server specific properties -->
+                                                <prop key="encrypt">${cachedbencrypt:false}</prop>
+                                            </props>
+                                        </property>
+                                    </bean>
+                                </property>
+                            </bean>
+                        </property>
+                    </bean>
+                </property>
+            </bean>
+        </property>
+        <property name="communicationSpi">
+            <bean class="org.apache.ignite.spi.communication.tcp.TcpCommunicationSpi">
+                <property name="slowClientQueueLimit" value="1000"/>
+            </bean>
+        </property>
+        <property name="cacheConfiguration">
+            <!--
+                Here you can configure specific caches.
+                Cache names used by content service are:
+                    BinaryComponent, BinaryContent, BinaryVariant, Component, ComponentPresentation,
+                    ComponentPresentationContent, ContentJsonByPath, ContentParsedJson, ContentRawJson, CustomMeta,
+                    Page, Publication, Schema, Taxonomy, TaxonomyKeywords, TaxonomyList, Template, EvictionBlocks.
+                Note that the EvictionBlocks cache is used by the deployer to trigger flushes to various other caches.
+                EvictionBlocks cache expiration time MUST be set to the maximum number of all caches' expiration times.
+            -->
+            <list>
+                <bean parent="defaultCacheConfiguration">
+                    <property name="name" value="${cdenvironment:staging}.EvictionBlocks"/>
+                </bean>
+                <!--
+                    An example of setting expiration time for a Page cache to 20 minutes and cache mode PARTITIONED.
+                    All other properties are inherited from 'defaultCacheConfiguration' bean.
+                -->
+                <!--
+                <bean parent="defaultCacheConfiguration">
+                    <property name="name" value="${cdenvironment}.Page"/>
+                    <property name="cacheMode" value="PARTITIONED"/>
+                    <property name="expiryPolicyFactory">
+                        <bean class="javax.cache.expiry.CreatedExpiryPolicy" factory-method="factoryOf">
+                            <constructor-arg>
+                                <bean class="javax.cache.expiry.Duration">
+                                    <constructor-arg value="MINUTES"/>
+                                    <constructor-arg value="20"/>
+                                </bean>
+                            </constructor-arg>
+                        </bean>
+                    </property>
+                </bean>
+                -->
+            </list>
+        </property>
+    </bean>
+</beans>
